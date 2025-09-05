@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文章详情 - 钢板兽</title>
+    <meta name="description" content="文章详情页面">
+    <link rel="stylesheet" href="./styles/main.css">
+    <link rel="stylesheet" href="./styles/article.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <a href="index.html" class="brand-link">钢板兽</a>
+            </div>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">首页</a>
+                <a href="category.html" class="nav-link">分类</a>
+                <a href="about.html" class="nav-link">关于</a>
+                <a href="admin.html" class="nav-link">文章管理</a>
+                <button class="search-btn" id="searchBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="mobile-menu-btn" id="mobileMenuBtn">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 搜索框 -->
+    <div class="search-overlay" id="searchOverlay">
+        <div class="search-container">
+            <input type="text" class="search-input" id="searchInput" placeholder="搜索文章...">
+            <div class="search-results" id="searchResults"></div>
+        </div>
+    </div>
+
+    <!-- 主要内容 -->
+    <main class="main-content">
+        <!-- 文章头部 -->
+        <header class="article-header">
+            <div class="container">
+                <nav class="breadcrumb">
+                    <a href="index.html">首页</a>
+                    <span>/</span>
+                    <span id="articleCategory">编程语言</span>
+                    <span>/</span>
+                    <span>文章详情</span>
+                </nav>
+                
+                <div class="article-cover" id="articleCover" style="display: none;">
+                    <img id="articleCoverImage" alt="文章封面">
+                </div>
+                
+                <h1 class="article-title" id="articleTitle">基于 Supabase 的 AI 应用开发探索</h1>
+                
+                <div class="article-meta">
+                    <div class="meta-item">
+                        <span class="meta-label">分类：</span>
+                        <span class="article-category" id="articleCategoryTag">编程语言</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">发布时间：</span>
+                        <span id="articleDate">2025-08-24</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">阅读时间：</span>
+                        <span id="articleReadTime">15 分钟</span>
+                    </div>
+                </div>
+                
+                <div class="article-tags" id="articleTags">
+                    <!-- 标签将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </header>
+
+        <!-- 文章内容 -->
+        <article class="article-content-wrapper">
+            <div class="container">
+                <div class="article-layout">
+                    <!-- 文章正文 -->
+                    <div class="article-main">
+                        <div class="article-content" id="articleContent">
+                            <!-- 文章内容将通过JavaScript动态加载 -->
+                            <div class="loading">正在加载文章内容...</div>
+                        </div>
+                        
+                        <!-- 文章底部 -->
+                        <footer class="article-footer">
+                            <div class="article-actions">
+                                <button class="action-btn like-btn" id="likeBtn">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                    </svg>
+                                    <span>点赞</span>
+                                </button>
+                                <button class="action-btn share-btn" id="shareBtn">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="18" cy="5" r="3"></circle>
+                                        <circle cx="6" cy="12" r="3"></circle>
+                                        <circle cx="18" cy="19" r="3"></circle>
+                                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                                    </svg>
+                                    <span>分享</span>
+                                </button>
+                            </div>
+                            
+                            <div class="article-navigation">
+                                <a href="#" class="nav-link prev-article" id="prevArticle">
+                                    <span class="nav-label">上一篇</span>
+                                    <span class="nav-title">文章标题</span>
+                                </a>
+                                <a href="#" class="nav-link next-article" id="nextArticle">
+                                    <span class="nav-label">下一篇</span>
+                                    <span class="nav-title">文章标题</span>
+                                </a>
+                            </div>
+                        </footer>
+                    </div>
+                    
+                    <!-- 侧边栏 -->
+                    <aside class="article-sidebar">
+                        <!-- 目录 -->
+                        <div class="sidebar-widget toc-widget">
+                            <h3>目录</h3>
+                            <nav class="table-of-contents" id="tableOfContents">
+                                <!-- 目录将通过JavaScript动态生成 -->
+                            </nav>
+                        </div>
+                        
+                        <!-- 相关文章 -->
+                        <div class="sidebar-widget related-articles">
+                            <h3>相关文章</h3>
+                            <div class="related-list" id="relatedArticles">
+                                <!-- 相关文章将通过JavaScript动态生成 -->
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </article>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>钢板兽</h3>
+                    <p>专注于技术分享与人文思考的个人博客</p>
+                </div>
+                <div class="footer-section">
+                    <h4>分类</h4>
+                    <ul>
+                        <li><a href="#">编程语言</a></li>
+                        <li><a href="#">生活感悟</a></li>
+                        <li><a href="#">AI 技术</a></li>
+                        <li><a href="#">随笔</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>联系方式</h4>
+                    <ul>
+                        <li><a href="#">GitHub</a></li>
+                        <li><a href="#">Twitter</a></li>
+                        <li><a href="#">Email</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 钢板兽. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 回到顶部按钮 -->
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="19" x2="12" y2="5"></line>
+            <polyline points="5,12 12,5 19,12"></polyline>
+        </svg>
+    </button>
+
+    <script src="./config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/7.0.0/fuse.min.js"></script>
+    <script src="./scripts/main.js"></script>
+    <script src="./scripts/article.js"></script>
+</body>
+</html>

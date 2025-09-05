@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>检查本地存储</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .status {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid;
+        }
+        .success {
+            background-color: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+        .warning {
+            background-color: #fff3cd;
+            border-color: #ffc107;
+            color: #856404;
+        }
+        .error {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+        pre {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            max-height: 400px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>本地存储检查工具</h1>
+        <p>这个工具可以帮助您检查博客文章数据的存储状态。</p>
+        
+        <div id="storage-status"></div>
+        
+        <button onclick="checkStorage()">检查存储状态</button>
+        <button onclick="clearStorage()">清除所有数据</button>
+        <button onclick="restoreDefault()">恢复默认数据</button>
+        
+        <div id="data-display"></div>
+    </div>
+
+    <script>
+        function checkStorage() {
+            const statusDiv = document.getElementById('storage-status');
+            const dataDiv = document.getElementById('data-display');
+            
+            try {
+                const blogArticles = localStorage.getItem('blog_articles');
+                const aiConfig = localStorage.getItem('ai_config');
+                const authToken = localStorage.getItem('auth_token');
+                
+                let statusHtml = '';
+                
+                if (blogArticles) {
+                    const articles = JSON.parse(blogArticles);
+                    statusHtml += `<div class="status success">
+                        <strong>✓ 文章数据存在</strong><br>
+                        找到 ${articles.length} 篇文章
+                    </div>`;
+                    
+                    dataDiv.innerHTML = `
+                        <h3>文章列表：</h3>
+                        <pre>${JSON.stringify(articles, null, 2)}</pre>
+                    `;
+                } else {
+                    statusHtml += `<div class="status error">
+                        <strong>✗ 文章数据不存在</strong><br>
+                        localStorage中没有找到文章数据
+                    </div>`;
+                    dataDiv.innerHTML = '';
+                }
+                
+                if (aiConfig) {
+                    statusHtml += `<div class="status success">
+                        <strong>✓ AI配置存在</strong>
+                    </div>`;
+                } else {
+                    statusHtml += `<div class="status warning">
+                        <strong>! AI配置不存在</strong>
+                    </div>`;
+                }
+                
+                if (authToken) {
+                    statusHtml += `<div class="status success">
+                        <strong>✓ 认证令牌存在</strong>
+                    </div>`;
+                } else {
+                    statusHtml += `<div class="status warning">
+                        <strong>! 认证令牌不存在</strong>
+                    </div>`;
+                }
+                
+                statusDiv.innerHTML = statusHtml;
+                
+            } catch (error) {
+                statusDiv.innerHTML = `<div class="status error">
+                    <strong>✗ 检查失败</strong><br>
+                    错误: ${error.message}
+                </div>`;
+            }
+        }
+        
+        function clearStorage() {
+            if (confirm('确定要清除所有本地存储数据吗？这将删除所有文章、AI配置和认证信息。')) {
+                localStorage.clear();
+                alert('所有数据已清除');
+                checkStorage();
+            }
+        }
+        
+        function restoreDefault() {
+            if (confirm('确定要恢复默认文章数据吗？这将覆盖现有的文章数据。')) {
+                const defaultArticles = [
+                    {
+                        id: 1,
+                        title: "使用 Supabase 构建现代化 AI 应用",
+                        excerpt: "探索如何利用 Supabase 的强大功能，结合 AI 技术构建下一代应用程序。",
+                        category: "AI",
+                        tags: ["Supabase", "AI", "数据库", "实时应用"],
+                        date: "2025-01-15",
+                        readingTime: "8 分钟",
+                        status: "published",
+                        cover: "https://images.unsplash.com/photo-1555949963-aa79dcee981c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
+                        createdAt: "2025-01-15T10:00:00Z",
+                        updatedAt: "2025-01-15T10:00:00Z"
+                    },
+                    {
+                        id: 2,
+                        title: "《长安的荔枝》读后感：历史与人性的交织",
+                        excerpt: "马伯庸笔下的唐代长安，不仅仅是一个历史背景，更是人性复杂面的展现舞台。",
+                        category: "生活感悟",
+                        tags: ["读书笔记", "历史小说", "马伯庸", "人性思考"],
+                        date: "2025-01-10",
+                        readingTime: "6 分钟",
+                        status: "published",
+                        createdAt: "2025-01-10T14:30:00Z",
+                        updatedAt: "2025-01-10T14:30:00Z"
+                    }
+                ];
+                
+                localStorage.setItem('blog_articles', JSON.stringify(defaultArticles));
+                alert('默认数据已恢复');
+                checkStorage();
+            }
+        }
+        
+        // 页面加载时自动检查
+        window.onload = function() {
+            checkStorage();
+        };
+    </script>
+</body>
+</html>
