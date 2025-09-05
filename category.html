@@ -7,6 +7,7 @@
     <meta name="description" content="按分类浏览文章">
     <link rel="stylesheet" href="./styles/main.css">
     <link rel="stylesheet" href="./styles/category.css">
+    <link rel="stylesheet" href="./styles/ai-chat.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -107,10 +108,30 @@
     </footer>
 
     <script src="./config.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/7.0.0/fuse.min.js"></script>
     <script src="./scripts/main.js"></script>
     <script src="./scripts/category.js"></script>
+    
+    <!-- AI聊天功能 -->
+    <script src="./scripts/ai-config.js"></script>
+    <script src="./scripts/ai-api.js"></script>
+    <script src="./scripts/ai-chat.js"></script>
+    <script>
+        // 初始化AI聊天组件
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                try {
+                    const aiChatWidget = new AIChatWidget();
+                    aiChatWidget.init();
+                    window.aiChatWidget = aiChatWidget;
+                    console.log('AI聊天组件初始化完成');
+                } catch (error) {
+                    console.error('AI聊天组件初始化失败:', error);
+                }
+            }, 200);
+        });
+    </script>
 </body>
 </html>

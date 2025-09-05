@@ -223,12 +223,32 @@ class AIChatWidget {
                 await window.aiConfig.loadConfig();
                 const currentApi = window.aiConfig.getCurrentApi();
                 isConfigured = window.aiConfig.isApiConfigured(currentApi);
+                
+                // 如果本地检测未配置，再次从服务器验证
+                if (!isConfigured) {
+                    const response = await fetch(`${window.APP_CONFIG.API_BASE_URL}/api/config`, {
+                        credentials: 'include'
+                    });
+                    if (response.ok) {
+                        const config = await response.json();
+                        // 检查服务器端是否有API密钥配置
+                        if (config.apiKeys && config.currentApi) {
+                            const currentApiKey = config.apiKeys[config.currentApi];
+                            isConfigured = !!currentApiKey;
+                        }
+                    }
+                }
             } else {
                 // 如果aiConfig未加载，尝试通过API检查
-                const response = await fetch(`${window.APP_CONFIG.API_BASE_URL}/api/config`);
+                const response = await fetch(`${window.APP_CONFIG.API_BASE_URL}/api/config`, {
+                    credentials: 'include'
+                });
                 if (response.ok) {
                     const config = await response.json();
-                    isConfigured = config.currentApi && config.currentApi !== 'none';
+                    if (config.apiKeys && config.currentApi) {
+                        const currentApiKey = config.apiKeys[config.currentApi];
+                        isConfigured = !!currentApiKey;
+                    }
                 }
             }
             
@@ -330,28 +350,54 @@ class AIChatWidget {
         this.chatInput.value = '';
         this.autoResizeTextarea();
         
-        // 显示加载状态
-        const loadingId = this.addMessage('正在思考中...', 'ai', true);
+        // 创建AI消息容器
+        const aiMessageId = this.addMessage('', 'ai');
+        const aiMessageElement = document.querySelector(`[data-message-id="${aiMessageId}"] .message-content`);
+        const aiMessageDiv = document.querySelector(`[data-message-id="${aiMessageId}"]`);
         
         try {
+            // 添加流式动画类
+            if (aiMessageDiv) {
+                aiMessageDiv.classList.add('streaming');
+            }
+            
             // 获取当前页面内容作为上下文
             const pageContext = this.getPageContext();
             const contextualMessage = pageContext ? `${pageContext}\n\n用户问题：${message}` : message;
             
-            // 调用AI API
-            const response = await window.aiApiClient.chat(contextualMessage, {
+            // 使用流式API
+            await window.aiApiClient.chatStream(contextualMessage, {
                 maxTokens: 1000,
                 temperature: 0.7
+            }, (content) => {
+                // 实时更新消息内容
+                if (aiMessageElement) {
+                    aiMessageElement.innerHTML = this.formatMessage(content);
+                    // 滚动到底部
+                    this.scrollToBottom();
+                }
+                
+                // 同时更新chatHistory中的内容
+                const messageIndex = this.chatHistory.findIndex(msg => msg.id === aiMessageId);
+                if (messageIndex !== -1) {
+                    this.chatHistory[messageIndex].content = content;
+                }
             });
             
-            // 移除加载消息，添加AI回复
-            this.removeMessage(loadingId);
-            this.addMessage(response, 'ai');
+            // 移除流式动画类
+            if (aiMessageDiv) {
+                aiMessageDiv.classList.remove('streaming');
+            }
             
         } catch (error) {
-            // 移除加载消息，显示错误
-            this.removeMessage(loadingId);
-            this.addMessage(`抱歉，发生了错误：${error.message}`, 'ai', false, true);
+            // 移除流式动画类
+            if (aiMessageDiv) {
+                aiMessageDiv.classList.remove('streaming');
+            }
+            // 显示错误消息
+            if (aiMessageElement) {
+                aiMessageElement.innerHTML = `<p style="color: #ef4444;">抱歉，发生了错误：${error.message}</p>`;
+            }
         }
         
         // 保存聊天历史
@@ -377,6 +423,7 @@ class AIChatWidget {
         const messageDiv = document.createElement('div');
         messageDiv.className = `message ${type}-message`;
         messageDiv.id = messageId;
+        messageDiv.setAttribute('data-message-id', messageId);
         
         if (isError) {
             messageDiv.classList.add('error-message');
@@ -395,7 +442,7 @@ class AIChatWidget {
         messageDiv.innerHTML = `
             ${avatar}
             <div class="message-content">
-                <p>${content}</p>
+                ${content ? this.formatMessage(content) : ''}
                 ${isLoading ? '<div class="typing-indicator"><span></span><span></span><span></span></div>' : ''}
             </div>
         `;
@@ -418,9 +465,43 @@ class AIChatWidget {
                 timestamp: new Date().toISOString(),
                 isError
             });
+            // 立即保存聊天历史
+            this.saveChatHistory();
         }
-        
+
         return messageId;
+    }
+    
+    formatMessage(content) {
+        // 使用marked库渲染markdown格式
+        if (typeof marked !== 'undefined') {
+            try {
+                // 配置marked选项
+                marked.setOptions({
+                    breaks: true, // 支持换行
+                    gfm: true, // 支持GitHub风格的markdown
+                    sanitize: false, // 允许HTML
+                    highlight: function(code, lang) {
+                        // 如果有highlight.js，使用代码高亮
+                        if (typeof hljs !== 'undefined' && lang && hljs.getLanguage(lang)) {
+                            try {
+                                return hljs.highlight(code, { language: lang }).value;
+                            } catch (err) {
+                                return code;
+                            }
+                        }
+                        return code;
+                    }
+                });
+                return marked.parse(content);
+            } catch (error) {
+                console.warn('Markdown渲染失败，使用纯文本:', error);
+                return content.replace(/\n/g, '<br>');
+            }
+        } else {
+            // 如果marked库未加载，使用简单的文本格式化
+            return content.replace(/\n/g, '<br>');
+        }
     }
     
     removeMessage(messageId) {
@@ -489,7 +570,7 @@ class AIChatWidget {
             messageDiv.innerHTML = `
                 ${avatar}
                 <div class="message-content">
-                    <p>${msg.content}</p>
+                    ${this.formatMessage(msg.content)}
                 </div>
             `;
             

@@ -38,16 +38,16 @@ git push -u origin main
 ```
 NODE_ENV=production
 PORT=3000
-ADMIN_USERNAME=your_admin_username
-ADMIN_PASSWORD=your_secure_password
-SESSION_SECRET=your_random_session_secret
-JWT_SECRET=your_random_jwt_secret
+ADMIN_USERNAME=gangbanshou
+ADMIN_PASSWORD=wyd20010523.
+SESSION_SECRET=a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6
+JWT_SECRET=jwt_secret_key_2025_random_string_xyz
 FRONTEND_URL=https://your-vercel-app.vercel.app
 
 # AI API 密钥（根据需要添加）
 GEMINI_API_KEY=your_gemini_api_key
 GLM_API_KEY=your_glm_api_key
-ERNIE_API_KEY=your_ernie_api_key
+ERNIE_API_KEY=bce-v3/ALTAK-qRMsBECBTXN2tXnanJQbb/0caf89ddf07482c0f1ac760930e707e2d0af7fc3
 ERNIE_SECRET_KEY=your_ernie_secret_key
 # ... 其他 AI API 密钥
 ```

@@ -451,9 +451,14 @@ function saveArticle() {
         // 编辑现有文章
         const articleIndex = articles.findIndex(a => a.id === currentEditingId);
         if (articleIndex !== -1) {
+            // 使用用户选择的日期更新createdAt时间戳
+            const selectedDate = articleData.date || new Date().toISOString().split('T')[0];
+            const createdAtTime = new Date(selectedDate + 'T10:00:00Z').toISOString();
+            
             articles[articleIndex] = {
                 ...articles[articleIndex],
                 ...articleData,
+                createdAt: createdAtTime,
                 updatedAt: now
             };
         }
@@ -635,6 +640,13 @@ function updateApiInfo() {
         const currentKey = window.aiConfig.getApiKey(selectedApi);
         apiKey.value = currentKey || '';
         
+        // 更新API密钥输入框的placeholder
+        if (apiConfig.keyPlaceholder) {
+            apiKey.placeholder = apiConfig.keyPlaceholder;
+        } else {
+            apiKey.placeholder = '请输入API密钥';
+        }
+        
         // 显示/隐藏API密钥输入框
         const apiKeyGroup = document.getElementById('apiKeyGroup');
         if (apiConfig.keyRequired) {
@@ -770,6 +782,7 @@ async function updateAiConfigButtonStatus() {
 async function checkAuthStatus() {
     try {
         const response = await fetch(`${window.APP_CONFIG.API_BASE_URL}/api/auth/status`, {
+            method: 'GET',
             credentials: 'include'
         });
         const data = await response.json();

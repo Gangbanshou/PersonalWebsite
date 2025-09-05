@@ -22,12 +22,12 @@ class AIConfig {
             },
             ernie: {
                 name: '百度文心一言',
-                baseUrl: 'https://aip.baidubce.com/rpc/2.0/ai_custom/v1/wenxinworkshop/chat',
-                model: 'ernie-speed-8k',
+                baseUrl: 'https://qianfan.baidubce.com/v2/chat/completions',
+                model: 'ernie-3.5-8k',
                 free: true,
                 description: '百度免费模型，国内访问稳定',
                 keyRequired: true,
-                keyPlaceholder: '请输入百度 API Key'
+                keyPlaceholder: '请输入 Bearer Token 或 API_KEY|SECRET_KEY'
             },
             spark: {
                 name: '讯飞星火',
@@ -94,6 +94,7 @@ class AIConfig {
                     headers: {
                         'Content-Type': 'application/json'
                     },
+                    credentials: 'include',
                     body: JSON.stringify({
                         currentApi: apiKey
                     })
@@ -136,6 +137,7 @@ class AIConfig {
                     headers: {
                         'Content-Type': 'application/json'
                     },
+                    credentials: 'include',
                     body: JSON.stringify({
                         apiKey: key,
                         apiType: apiKey
@@ -201,6 +203,7 @@ class AIConfig {
                 headers: {
                     'Content-Type': 'application/json'
                 },
+                credentials: 'include',
                 body: JSON.stringify({
                     apiKeys: this.apiKeys
                 })
@@ -221,7 +224,9 @@ class AIConfig {
     // 从后端加载API密钥
     async loadApiKeys() {
         try {
-            const response = await fetch(`${window.APP_CONFIG.API_BASE_URL}/api/config`);
+            const response = await fetch(`${window.APP_CONFIG.API_BASE_URL}/api/config`, {
+                credentials: 'include'
+            });
             if (response.ok) {
                 const config = await response.json();
                 return config.apiKeys || {};
@@ -237,7 +242,8 @@ class AIConfig {
     async clearApiKeys() {
         try {
             const response = await fetch(`${window.APP_CONFIG.API_BASE_URL}/api/config`, {
-                method: 'DELETE'
+                method: 'DELETE',
+                credentials: 'include'
             });
             
             if (response.ok) {
@@ -263,12 +269,13 @@ class AIConfig {
     async importConfig(config) {
         try {
             const response = await fetch(`${window.APP_CONFIG.API_BASE_URL}/api/config`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(config)
-            });
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include',
+            body: JSON.stringify(config)
+        });
             
             if (response.ok) {
                 const result = await response.json();
@@ -293,7 +300,9 @@ class AIConfig {
     // 从后端加载完整配置
     async loadConfig() {
         try {
-            const response = await fetch(`${window.APP_CONFIG.API_BASE_URL}/api/config`);
+            const response = await fetch(`${window.APP_CONFIG.API_BASE_URL}/api/config`, {
+                credentials: 'include'
+            });
             if (response.ok) {
                 const config = await response.json();
                 this.currentApi = config.currentApi || 'gemini';
